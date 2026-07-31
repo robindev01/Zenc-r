@@ -83,7 +83,7 @@
                 </div>
                 <div>
                     <div class="flex items-center gap-2">
-                        <h1 class="text-base sm:text-lg font-extrabold bg-gradient-to-r from-orange-400 via-amber-300 to-yellow-200 bg-clip-text text-transparent leading-tight">
+                        <h1 id="appTitle" class="text-base sm:text-lg font-extrabold bg-gradient-to-r from-orange-400 via-amber-300 to-yellow-200 bg-clip-text text-transparent leading-tight">
                             Zencîreyê Neşikîne
                         </h1>
                         <!-- Dynamic Year Navigator -->
@@ -103,19 +103,26 @@
                     class="w-full bg-slate-950/60 border border-slate-800 rounded-xl px-3 py-1.5 text-xs text-amber-200 placeholder-slate-500 focus:outline-none focus:border-orange-500 transition">
             </div>
 
-            <!-- Dynamic Mode Switch & Action Buttons -->
+            <!-- Dynamic Mode Switch, Language Selector & Action Buttons -->
             <div class="flex items-center gap-2 w-full md:w-auto justify-end no-print flex-wrap">
+                <!-- Language Selection Dropdown -->
+                <select id="langSelect" onchange="changeLanguage(this.value)" class="bg-slate-800 border border-slate-700 text-amber-300 text-xs font-bold rounded-lg px-2 py-1.5 focus:outline-none focus:border-orange-500 transition cursor-pointer">
+                    <option value="ku">Kurdî</option>
+                    <option value="tr">Türkçe</option>
+                    <option value="en">English</option>
+                </select>
+
                 <div class="bg-slate-800/90 border border-slate-700/80 p-0.5 rounded-xl flex text-xs font-semibold">
                     <button id="btnViewAll" onclick="setViewMode('all')" class="px-2.5 py-1 rounded-lg bg-orange-500 text-slate-950 font-bold transition">Tevahiya Salê</button>
                     <button id="btnViewRemaining" onclick="setViewMode('from_today')" class="px-2.5 py-1 rounded-lg text-slate-400 hover:text-slate-200 transition">Ji Îro Pê Ve</button>
                 </div>
-                <button onclick="goToToday()" class="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs font-bold rounded-lg border border-slate-700 transition flex items-center gap-1 shrink-0" title="Vegere Dîroka Îro">
+                <button onclick="goToToday()" class="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs font-bold rounded-lg border border-slate-700 transition flex items-center gap-1 shrink-0">
                     <i class="fa-solid fa-calendar-day"></i>
-                    <span>Îro</span>
+                    <span id="btnTodayText">Îro</span>
                 </button>
                 <button onclick="window.print()" class="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold rounded-lg border border-slate-700 transition flex items-center gap-1 shrink-0">
                     <i class="fa-solid fa-print"></i>
-                    <span>Çap</span>
+                    <span id="btnPrintText">Çap</span>
                 </button>
                 <button onclick="openResetModal()" class="px-2.5 py-1.5 bg-rose-950/40 hover:bg-rose-900/60 text-rose-300 text-xs font-semibold rounded-lg border border-rose-800/50 transition flex items-center gap-1 shrink-0">
                     <i class="fa-solid fa-rotate-right"></i>
@@ -130,23 +137,23 @@
         <!-- Compact Stats Bar -->
         <section class="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3">
             <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-2.5 text-center flex flex-col justify-center">
-                <span class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Zencîreya Niha</span>
+                <span id="lblCurrentStreak" class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Zencîreya Niha</span>
                 <div class="flex items-baseline justify-center gap-1 mt-0.5">
                     <span id="currentStreak" class="text-xl sm:text-2xl font-black text-orange-400">0</span>
-                    <span class="text-[10px] text-slate-400">roj</span>
+                    <span id="lblDaysUnit1" class="text-[10px] text-slate-400">roj</span>
                 </div>
             </div>
 
             <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-2.5 text-center flex flex-col justify-center">
-                <span class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Herî Dirêj</span>
+                <span id="lblBestStreak" class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Herî Dirêj</span>
                 <div class="flex items-baseline justify-center gap-1 mt-0.5">
                     <span id="bestStreak" class="text-xl sm:text-2xl font-black text-amber-300">0</span>
-                    <span class="text-[10px] text-slate-400">roj</span>
+                    <span id="lblDaysUnit2" class="text-[10px] text-slate-400">roj</span>
                 </div>
             </div>
 
             <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-2.5 text-center flex flex-col justify-center">
-                <span class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Temambûyî</span>
+                <span id="lblCompleted" class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Temambûyî</span>
                 <div class="flex items-baseline justify-center gap-1 mt-0.5">
                     <span id="completedCount" class="text-xl sm:text-2xl font-black text-emerald-400">0</span>
                     <span id="totalDaysLabel" class="text-[10px] text-slate-400">/ 365</span>
@@ -154,7 +161,7 @@
             </div>
 
             <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-2.5 text-center flex flex-col justify-center">
-                <span class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Serkeftin</span>
+                <span id="lblSuccess" class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Serkeftin</span>
                 <div class="flex items-baseline justify-center gap-1 mt-0.5">
                     <span id="completionPercent" class="text-xl sm:text-2xl font-black text-sky-400">0%</span>
                 </div>
@@ -186,7 +193,7 @@
             <i class="fa-solid fa-quote-left text-amber-500/50 text-[10px]"></i>
             <span id="quoteText">"Kârên mezin, bi kombûna gavên piçûk çêdibin."</span>
         </p>
-        <p class="font-medium">Zencîreyê Neşikîne — Pano û Salnameya Dînamîk</p>
+        <p id="footerLabel" class="font-medium">Zencîreyê Neşikîne — Pano û Salnameya Dînamîk</p>
     </footer>
 
     <!-- Reset Modal -->
@@ -195,13 +202,13 @@
             <div class="w-10 h-10 rounded-full bg-rose-500/20 text-rose-400 flex items-center justify-center mx-auto text-lg">
                 <i class="fa-solid fa-triangle-exclamation"></i>
             </div>
-            <h3 class="text-base font-bold text-slate-100">Ji nû ve dest pê bike?</h3>
-            <p class="text-xs text-slate-400">Tu piştrast î ku dixwazî hemû daneyan û rojên nîşankirî paqij bikî?</p>
+            <h3 id="modalTitle" class="text-base font-bold text-slate-100">Ji nû ve dest pê bike?</h3>
+            <p id="modalDesc" class="text-xs text-slate-400">Tu piştrast î ku dixwazî hemû daneyan û rojên nîşankirî paqij bikî?</p>
             <div class="flex gap-2 justify-center pt-2">
-                <button onclick="closeResetModal()" class="px-3.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold rounded-xl transition">
+                <button id="btnModalCancel" onclick="closeResetModal()" class="px-3.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold rounded-xl transition">
                     Betal bike
                 </button>
-                <button onclick="confirmReset()" class="px-3.5 py-1.5 bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold rounded-xl transition">
+                <button id="btnModalConfirm" onclick="confirmReset()" class="px-3.5 py-1.5 bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold rounded-xl transition">
                     Erê, paqij bike
                 </button>
             </div>
@@ -209,32 +216,107 @@
     </div>
 
     <script>
-        // Navên mehan li gorî Rêbera Rastnivîsê (Weqfa Mezopotamyayê)
-        const KURDISH_MONTHS = [
-            "Kanûna Paşîn", // Jan (0)
-            "Sibat",        // Feb (1)
-            "Adar",         // Mar (2)
-            "Nîsan",        // Apr (3)
-            "Gulan",        // May (4)
-            "Hezîran",      // Jun (5)
-            "Tîrmeh",       // Jul (6)
-            "Tebax",        // Aug (7)
-            "Îlon",         // Sep (8)
-            "Çiriya Pêşîn", // Oct (9)
-            "Çiriya Paşîn", // Nov (10)
-            "Kanûna Pêşîn"  // Dec (11)
-        ];
-
-        // Short Day Names (Monday=0 ... Sunday=6)
-        const WEEKDAYS = ["Dş", "Sş", "Çş", "Pş", "În", "Şm", "Yş"];
-
-        const QUOTES = [
-            "Kârên mezin, bi kombûna gavên piçûk ên ku her roj tên avêtin çêdibin.",
-            "Hêza zencîreyê bi xeleka wê ya herî qels ve girêdayî ye. Xelekê neşikîne!",
-            "Disîplîn, bijartina tiştê ku tu herî zêde dixwazî ye.",
-            "Gava piçûk a ku tu îro diavêjî, bingeha guherîna mezin a sibê ye.",
-            "Pêdivî nîne ku tu kamil bî, lê divê tu berdewam bî."
-        ];
+        const I18N = {
+            ku: {
+                appTitle: "Zencîreyê Neşikîne",
+                subTitleAll: "Salnameya Yekrûpelî ({year})",
+                subTitleRem: "Salnameya Yekrûpelî ({startMonth} - {endMonth} a {year})",
+                subTitleDesc: "Salnameya Dînamîk a Dîroka Heyî",
+                habitPlaceholder: "Armanca te (mînak: Pirtûk xwendin)...",
+                viewAll: "Tevahiya Salê",
+                viewRemaining: "Ji Îro Pê Ve",
+                today: "Îro",
+                print: "Çap",
+                statCurrentStreak: "Zencîreya Niha",
+                statBestStreak: "Herî Dirêj",
+                statCompleted: "Temambûyî",
+                statSuccess: "Serkeftin",
+                daysUnit: "roj",
+                completedSuffix: "Temam Bû",
+                footerText: "Zencîreyê Neşikîne — Pano û Salnameya Dînamîk",
+                modalTitle: "Ji nû ve dest pê bike?",
+                modalDesc: "Tu piştrast î ku dixwazî hemû daneyan û rojên nîşankirî paqij bikî?",
+                modalCancel: "Betal bike",
+                modalConfirm: "Erê, paqij bike",
+                months: ["Kanûna Paşîn", "Sibat", "Adar", "Nîsan", "Gulan", "Hezîran", "Tîrmeh", "Tebax", "Îlon", "Çiriya Pêşîn", "Çiriya Paşîn", "Kanûna Pêşîn"],
+                weekdays: ["Dş", "Sş", "Çş", "Pş", "În", "Şm", "Yş"],
+                quotes: [
+                    "Kârên mezin, bi kombûna gavên piçûk ên ku her roj tên avêtin çêdibin.",
+                    "Hêza zencîreyê bi xeleka wê ya herî qels ve girêdayî ye. Xelekê neşikîne!",
+                    "Disîplîn, bijartina tiştê ku tu herî zêde dixwazî ye.",
+                    "Gava piçûk a ku tu îro diavêjî, bingeha guherîna mezin a sibê ye.",
+                    "Pêdivî nîne ku tu kamil bî, lê divê tu berdewam bî."
+                ],
+                formatDateLabel: (d, mName, y) => `${d}ê ${mName}a ${y}an`,
+                todayTitle: (d, mName, y) => `Îro: ${d}ê ${mName}a ${y}an`
+            },
+            tr: {
+                appTitle: "Zinciri Kırma",
+                subTitleAll: "Tek Sayfa Takvim ({year})",
+                subTitleRem: "Tek Sayfa Takvim ({startMonth} - {endMonth} {year})",
+                subTitleDesc: "Mevcut Tarihe Göre Dinamik Takvim",
+                habitPlaceholder: "Hedefiniz (ör: Kitap okumak)...",
+                viewAll: "Tüm Yıl",
+                viewRemaining: "Bugünden İtibaren",
+                today: "Bugün",
+                print: "Yazdır",
+                statCurrentStreak: "Mevcut Zincir",
+                statBestStreak: "En Uzun Zincir",
+                statCompleted: "Tamamlanan",
+                statSuccess: "Başarı Oranı",
+                daysUnit: "gün",
+                completedSuffix: "Tamamlandı",
+                footerText: "Zinciri Kırma — Dinamik Pano ve Takvim",
+                modalTitle: "Sıfırlansın mı?",
+                modalDesc: "Tüm verileri ve işaretlenen günleri temizlemek istediğinizden emin misiniz?",
+                modalCancel: "İptal",
+                modalConfirm: "Evet, temizle",
+                months: ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"],
+                weekdays: ["Pt", "Sa", "Çr", "Pş", "Cu", "Ct", "Pz"],
+                quotes: [
+                    "Büyük işler, her gün atılan küçük adımların birikmesiyle oluşur.",
+                    "Zincirin gücü en zayıf halkasına bağlıdır. Zinciri kırma!",
+                    "Disiplin, en çok istediğin şey ile şu an istediğin şey arasında seçim yapmaktır.",
+                    "Bugün attığın küçük adım, yarının büyük değişiminin temelidir.",
+                    "Mükemmel olmana gerek yok, devamlı olman yeterli."
+                ],
+                formatDateLabel: (d, mName, y) => `${d} ${mName} ${y}`,
+                todayTitle: (d, mName, y) => `Bugün: ${d} ${mName} ${y}`
+            },
+            en: {
+                appTitle: "Don't Break the Chain",
+                subTitleAll: "Single-Page Calendar ({year})",
+                subTitleRem: "Single-Page Calendar ({startMonth} - {endMonth} {year})",
+                subTitleDesc: "Dynamic Calendar for Current Date",
+                habitPlaceholder: "Your goal (e.g. Read a book)...",
+                viewAll: "Full Year",
+                viewRemaining: "From Today",
+                today: "Today",
+                print: "Print",
+                statCurrentStreak: "Current Streak",
+                statBestStreak: "Best Streak",
+                statCompleted: "Completed",
+                statSuccess: "Success Rate",
+                daysUnit: "days",
+                completedSuffix: "Completed",
+                footerText: "Don't Break the Chain — Dynamic Board & Calendar",
+                modalTitle: "Reset All Data?",
+                modalDesc: "Are you sure you want to clear all data and marked days?",
+                modalCancel: "Cancel",
+                modalConfirm: "Yes, clear all",
+                months: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+                weekdays: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+                quotes: [
+                    "Great things are done by a series of small things brought together.",
+                    "The chain is only as strong as its weakest link. Don't break the chain!",
+                    "Discipline is choosing between what you want now and what you want most.",
+                    "The small step you take today is the foundation of tomorrow's big change.",
+                    "You don't have to be extreme, just consistent."
+                ],
+                formatDateLabel: (d, mName, y) => `${mName} ${d}, ${y}`,
+                todayTitle: (d, mName, y) => `Today: ${mName} ${d}, ${y}`
+            }
+        };
 
         const todayDate = new Date();
         let selectedYear = todayDate.getFullYear();
@@ -242,11 +324,18 @@
 
         let state = {
             habit: "",
-            completedDates: {}
+            completedDates: {},
+            lang: "ku"
         };
 
         document.addEventListener("DOMContentLoaded", () => {
             loadState();
+
+            // Set select value
+            const langSelect = document.getElementById("langSelect");
+            if (langSelect) langSelect.value = state.lang || "ku";
+
+            applyLanguage(state.lang || "ku");
             renderPosterCalendar();
             updateStats();
 
@@ -258,11 +347,48 @@
                     saveState();
                 });
             }
+        });
 
-            const randomQuote = QUOTES[Math.floor(Math.random() * QUOTES.length)];
+        function changeLanguage(langCode) {
+            state.lang = langCode;
+            saveState();
+            applyLanguage(langCode);
+            renderPosterCalendar();
+            updateStats();
+        }
+
+        function applyLanguage(langCode) {
+            const t = I18N[langCode] || I18N.ku;
+            document.documentElement.lang = langCode;
+
+            // Header Elements
+            document.getElementById("appTitle").innerText = t.appTitle;
+            document.getElementById("habitInput").placeholder = t.habitPlaceholder;
+            document.getElementById("btnViewAll").innerText = t.viewAll;
+            document.getElementById("btnViewRemaining").innerText = t.viewRemaining;
+            document.getElementById("btnTodayText").innerText = t.today;
+            document.getElementById("btnPrintText").innerText = t.print;
+
+            // Stats Labels
+            document.getElementById("lblCurrentStreak").innerText = t.statCurrentStreak;
+            document.getElementById("lblBestStreak").innerText = t.statBestStreak;
+            document.getElementById("lblCompleted").innerText = t.statCompleted;
+            document.getElementById("lblSuccess").innerText = t.statSuccess;
+            document.getElementById("lblDaysUnit1").innerText = t.daysUnit;
+            document.getElementById("lblDaysUnit2").innerText = t.daysUnit;
+
+            // Footer & Modal
+            document.getElementById("footerLabel").innerText = t.footerText;
+            document.getElementById("modalTitle").innerText = t.modalTitle;
+            document.getElementById("modalDesc").innerText = t.modalDesc;
+            document.getElementById("btnModalCancel").innerText = t.modalCancel;
+            document.getElementById("btnModalConfirm").innerText = t.modalConfirm;
+
+            // Quote
+            const randomQuote = t.quotes[Math.floor(Math.random() * t.quotes.length)];
             const quoteEl = document.getElementById("quoteText");
             if (quoteEl) quoteEl.innerText = `"${randomQuote}"`;
-        });
+        }
 
         function openResetModal() { document.getElementById("resetModal").classList.remove("hidden"); }
         function closeResetModal() { document.getElementById("resetModal").classList.add("hidden"); }
@@ -270,7 +396,10 @@
         function loadState() {
             const saved = localStorage.getItem("zinciriKirma2026_KU");
             if (saved) {
-                try { state = JSON.parse(saved); } catch(e) { console.error("State error", e); }
+                try { 
+                    const parsed = JSON.parse(saved); 
+                    state = { habit: "", completedDates: {}, lang: "ku", ...parsed };
+                } catch(e) { console.error("State error", e); }
             }
         }
 
@@ -318,20 +447,19 @@
             const months = [];
             const isCurrentYear = selectedYear === todayDate.getFullYear();
             const currentMonthIdx = todayDate.getMonth();
+            const t = I18N[state.lang] || I18N.ku;
 
             for (let m = 0; m < 12; m++) {
                 if (viewMode === "from_today" && isCurrentYear && m < currentMonthIdx) {
                     continue; // Skip past months if in 'from_today' mode for current year
                 }
 
-                // Days in month calculation
                 const daysInMonth = new Date(selectedYear, m + 1, 0).getDate();
-                // First day weekday offset (0=Sunday ... 6=Saturday) -> Convert to Monday-start (0=Monday ... 6=Sunday)
                 const jsFirstDay = new Date(selectedYear, m, 1).getDay();
                 const startOffset = (jsFirstDay + 6) % 7;
 
                 months.push({
-                    name: KURDISH_MONTHS[m],
+                    name: t.months[m],
                     index: m,
                     days: daysInMonth,
                     startOffset: startOffset
@@ -341,10 +469,19 @@
         }
 
         function renderPosterCalendar() {
+            const t = I18N[state.lang] || I18N.ku;
             document.getElementById("activeYearText").innerText = selectedYear;
-            document.getElementById("subTitleText").innerText = viewMode === "all" 
-                ? `Salnameya Yekrûpelî (${selectedYear})`
-                : `Salnameya Yekrûpelî (${KURDISH_MONTHS[todayDate.getMonth()]} - Kanûna Pêşîn a ${selectedYear})`;
+
+            if (viewMode === "all") {
+                document.getElementById("subTitleText").innerText = t.subTitleAll.replace("{year}", selectedYear);
+            } else {
+                const startM = t.months[todayDate.getMonth()];
+                const endM = t.months[11];
+                document.getElementById("subTitleText").innerText = t.subTitleRem
+                    .replace("{startMonth}", startM)
+                    .replace("{endMonth}", endM)
+                    .replace("{year}", selectedYear);
+            }
 
             const container = document.getElementById("posterContainer");
             container.innerHTML = "";
@@ -379,7 +516,7 @@
                 // Weekday Labels Row
                 const weekdayRow = document.createElement("div");
                 weekdayRow.className = "grid grid-cols-7 gap-1 text-center mb-1 text-[10px] font-bold text-slate-500";
-                WEEKDAYS.forEach(wd => {
+                t.weekdays.forEach(wd => {
                     const span = document.createElement("span");
                     span.innerText = wd;
                     weekdayRow.appendChild(span);
@@ -413,8 +550,8 @@
 
                     dayBtn.innerText = day;
                     dayBtn.title = isToday 
-                        ? `Îro: ${day}ê ${month.name}a ${selectedYear}an`
-                        : `${day}ê ${month.name}a ${selectedYear}an`;
+                        ? t.todayTitle(day, month.name, selectedYear)
+                        : t.formatDateLabel(day, month.name, selectedYear);
                     dayBtn.onclick = () => toggleDay(dateKey);
 
                     daysGrid.appendChild(dayBtn);
@@ -437,6 +574,7 @@
         }
 
         function updateStats() {
+            const t = I18N[state.lang] || I18N.ku;
             const visibleMonths = getVisibleMonths();
             let totalDaysInRange = 0;
             let completedCount = 0;
@@ -452,8 +590,6 @@
             });
 
             // Calculate Best & Current Streak across all completed dates sorted
-            const sortedCompletedKeys = Object.keys(state.completedDates).sort();
-            
             let bestStreak = 0;
             let currentTemp = 0;
 
@@ -485,18 +621,18 @@
             document.getElementById("totalDaysLabel").innerText = `/ ${totalDaysInRange}`;
             document.getElementById("completionPercent").innerText = percent + "%";
             document.getElementById("progressBar").style.width = percent + "%";
-            document.getElementById("progressText").innerText = `${completedCount} / ${totalDaysInRange} Temam Bû (%${percent})`;
+            document.getElementById("progressText").innerText = `${completedCount} / ${totalDaysInRange} ${t.completedSuffix} (%${percent})`;
 
             if (visibleMonths.length > 0) {
                 const firstM = visibleMonths[0];
                 const lastM = visibleMonths[visibleMonths.length - 1];
-                document.getElementById("startDateLabel").innerText = `1ê ${firstM.name}a ${selectedYear}an`;
-                document.getElementById("endDateLabel").innerText = `${lastM.days}ê ${lastM.name}a ${selectedYear}an`;
+                document.getElementById("startDateLabel").innerText = t.formatDateLabel(1, firstM.name, selectedYear);
+                document.getElementById("endDateLabel").innerText = t.formatDateLabel(lastM.days, lastM.name, selectedYear);
             }
         }
 
         function confirmReset() {
-            state = { habit: "", completedDates: {} };
+            state = { habit: "", completedDates: {}, lang: state.lang || "ku" };
             saveState();
             const habitInput = document.getElementById("habitInput");
             if (habitInput) {
