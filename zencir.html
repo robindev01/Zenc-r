@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="ku">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Salnameya Zencîreyê Neşikîne 2026 - Yek Rûpel</title>
+    <meta name="theme-color" content="#0f172a">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #0f172a;
+            color: #f8fafc;
+        }
+        .day-box {
+            transition: all 0.15s ease;
+            aspect-ratio: 1 / 1;
+        }
+        .day-box:hover {
+            transform: scale(1.1);
+            z-index: 10;
+        }
+        .completed {
+            background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+            box-shadow: 0 2px 8px -1px rgba(234, 88, 12, 0.5);
+            border-color: #f97316 !important;
+            color: #ffffff !important;
+        }
+        .empty-slot {
+            visibility: hidden;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1e293b;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #475569;
+            border-radius: 3px;
+        }
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+            body {
+                background-color: white !important;
+                color: black !important;
+            }
+            .month-card {
+                border: 1px solid #cbd5e1 !important;
+                background-color: #ffffff !important;
+                box-shadow: none !important;
+            }
+            .completed {
+                background: #ea580c !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .day-box {
+                border: 1px solid #e2e8f0 !important;
+                color: #0f172a !important;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between bg-slate-950 text-slate-100 p-2 sm:p-4 lg:p-6">
+
+    <header class="max-w-7xl w-full mx-auto bg-slate-900/90 backdrop-blur-md border border-slate-800 rounded-2xl p-3 sm:p-4 mb-3 shadow-lg">
+        <div class="flex flex-col md:flex-row items-center justify-between gap-3">
+            
+            <!-- Brand / Title -->
+            <div class="flex items-center gap-3 w-full md:w-auto">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-orange-500 to-amber-400 flex items-center justify-center text-slate-950 font-black text-lg shadow-md shadow-orange-500/20 shrink-0">
+                    <i class="fa-solid fa-link"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-base sm:text-lg font-extrabold bg-gradient-to-r from-orange-400 via-amber-300 to-yellow-200 bg-clip-text text-transparent leading-tight">
+                            Zencîreyê Neşikîne
+                        </h1>
+                        <!-- Dynamic Year Navigator -->
+                        <div class="flex items-center bg-slate-800 border border-slate-700 rounded-lg text-xs font-bold px-1.5 py-0.5">
+                            <button onclick="changeYear(-1)" class="px-1 text-slate-400 hover:text-orange-400 transition" title="Sala Pêş">—</button>
+                            <span id="activeYearText" class="px-1 text-amber-300 font-extrabold">2026</span>
+                            <button onclick="changeYear(1)" class="px-1 text-slate-400 hover:text-orange-400 transition" title="Sala Paş">+</button>
+                        </div>
+                    </div>
+                    <p id="subTitleText" class="text-[11px] text-slate-400">Salnameya Dînamîk a Dîroka Heyî</p>
+                </div>
+            </div>
+
+            <!-- Habit Title Input -->
+            <div class="flex-1 max-w-lg w-full">
+            <!-- Dynamic Mode Switch & Action Buttons -->
+            <div class="flex items-center gap-2 w-full md:w-auto justify-end no-print flex-wrap">
+                <div class="bg-slate-800/90 border border-slate-700/80 p-0.5 rounded-xl flex text-xs font-semibold">
+                    <button id="btnViewAll" onclick="setViewMode('all')" class="px-2.5 py-1 rounded-lg bg-orange-500 text-slate-950 font-bold transition">Tevahiya Salê</button>
+                    <button id="btnViewRemaining" onclick="setViewMode('from_today')" class="px-2.5 py-1 rounded-lg text-slate-400 hover:text-slate-200 transition">Ji Îro Pê Ve</button>
+                </div>
+                <button onclick="goToToday()" class="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs font-bold rounded-lg border border-slate-700 transition flex items-center gap-1 shrink-0" title="Vegere Dîroka Îro">
+                    <i class="fa-solid fa-calendar-day"></i>
+                    <span>Îro</span>
+                </button>
+                <button onclick="window.print()" class="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold rounded-lg border border-slate-700 transition flex items-center gap-1 shrink-0">
+                    <i class="fa-solid fa-print"></i>
+                    <span>Çap</span>
+                </button>
+                <button onclick="openResetModal()" class="px-2.5 py-1.5 bg-rose-950/40 hover:bg-rose-900/60 text-rose-300 text-xs font-semibold rounded-lg border border-rose-800/50 transition flex items-center gap-1 shrink-0">
+                    <i class="fa-solid fa-rotate-right"></i>
+                </button>
+            </div>
+
+        </div>
+    </header>
+
+    <main class="max-w-7xl w-full mx-auto space-y-3 flex-1 flex flex-col justify-center">
+
+        <!-- Compact Stats Bar -->
+        <section class="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3">
+            <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-2.5 text-center flex flex-col justify-center">
+                <span class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Zencîreya Niha</span>
+                <div class="flex items-baseline justify-center gap-1 mt-0.5">
+                    <span id="currentStreak" class="text-xl sm:text-2xl font-black text-orange-400">0</span>
+                    <span class="text-[10px] text-slate-400">roj</span>
+                </div>
+            </div>
+
+            <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-2.5 text-center flex flex-col justify-center">
+                <span class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Herî Dirêj</span>
+                <div class="flex items-baseline justify-center gap-1 mt-0.5">
+                    <span id="bestStreak" class="text-xl sm:text-2xl font-black text-amber-300">0</span>
+                    <span class="text-[10px] text-slate-400">roj</span>
+                </div>
+            </div>
+
+            <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-2.5 text-center flex flex-col justify-center">
+                <span class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Temambûyî</span>
+                <div class="flex items-baseline justify-center gap-1 mt-0.5">
+                    <span id="completedCount" class="text-xl sm:text-2xl font-black text-emerald-400">0</span>
+                    <span id="totalDaysLabel" class="text-[10px] text-slate-400">/ 365</span>
+                </div>
+            </div>
+
+            <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-2.5 text-center flex flex-col justify-center">
+                <span class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Serkeftin</span>
+                <div class="flex items-baseline justify-center gap-1 mt-0.5">
+                    <span id="completionPercent" class="text-xl sm:text-2xl font-black text-sky-400">0%</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Compact Progress Bar -->
+        <section class="bg-slate-900/70 border border-slate-800 rounded-xl p-2.5 space-y-1">
+            <div class="flex justify-between items-center text-[10px] text-slate-400 font-semibold">
+                <span id="startDateLabel">1ê Kanûna Paşîn</span>
+                <span id="progressText" class="text-amber-300 font-bold">0 / 365 (%0)</span>
+                <span id="endDateLabel">31ê Kanûna Pêşîn</span>
+            </div>
+            <div class="w-full bg-slate-950 rounded-full h-2.5 overflow-hidden p-0.5 border border-slate-800">
+                <div id="progressBar" class="bg-gradient-to-r from-orange-500 via-amber-400 to-emerald-400 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+        </section>
+
+        <!-- Poster Grid Layout for Months -->
+        <div id="posterContainer" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-3">
+            <!-- Dynamic Month Cards generated by JS -->
+        </div>
+
+    </main>
+
+    <!-- Compact Footer & Quote -->
+    <footer class="max-w-7xl w-full mx-auto mt-3 pt-2 border-t border-slate-800/80 text-center flex flex-col sm:flex-row items-center justify-between text-[11px] text-slate-500 gap-1">
+        <p class="italic text-slate-400 flex items-center gap-1">
+            <i class="fa-solid fa-quote-left text-amber-500/50 text-[10px]"></i>
+            <span id="quoteText">"Kârên mezin, bi kombûna gavên piçûk çêdibin."</span>
+        </p>
+        <p class="font-medium">Zencîreyê Neşikîne — Pano û Salnameya Dînamîk</p>
+    </footer>
+
+    <!-- Reset Modal -->
+    <div id="resetModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-sm w-full p-5 text-center space-y-3 shadow-2xl">
+            <div class="w-10 h-10 rounded-full bg-rose-500/20 text-rose-400 flex items-center justify-center mx-auto text-lg">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <h3 class="text-base font-bold text-slate-100">Ji nû ve dest pê bike?</h3>
+            <p class="text-xs text-slate-400">Tu piştrast î ku dixwazî hemû daneyan û rojên nîşankirî paqij bikî?</p>
+            <div class="flex gap-2 justify-center pt-2">
+                <button onclick="closeResetModal()" class="px-3.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold rounded-xl transition">
+                    Betal bike
+                </button>
+                <button onclick="confirmReset()" class="px-3.5 py-1.5 bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold rounded-xl transition">
+                    Erê, paqij bike
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Navên mehan li gorî Rêbera Rastnivîsê (Weqfa Mezopotamyayê)
+        const KURDISH_MONTHS = [
+            "Kanûna Paşîn", // Jan (0)
+            "Sibat",        // Feb (1)
+            "Adar",         // Mar (2)
+            "Nîsan",        // Apr (3)
+            "Gulan",        // May (4)
+            "Hezîran",      // Jun (5)
+            "Tîrmeh",       // Jul (6)
+            "Tebax",        // Aug (7)
+            "Îlon",         // Sep (8)
+            "Çiriya Pêşîn", // Oct (9)
+            "Çiriya Paşîn", // Nov (10)
+            "Kanûna Pêşîn"  // Dec (11)
+        ];
+
+        // Short Day Names (Monday=0 ... Sunday=6)
+        const WEEKDAYS = ["Dş", "Sş", "Çş", "Pş", "În", "Şm", "Yş"];
+
+        const QUOTES = [
+            "Kârên mezin, bi kombûna gavên piçûk ên ku her roj tên avêtin çêdibin.",
+            "Hêza zencîreyê bi xeleka wê ya herî qels ve girêdayî ye. Xelekê neşikîne!",
+            "Disîplîn, bijartina tiştê ku tu herî zêde dixwazî ye.",
+            "Gava piçûk a ku tu îro diavêjî, bingeha guherîna mezin a sibê ye.",
+            "Pêdivî nîne ku tu kamil bî, lê divê tu berdewam bî."
+        ];
+
+        const todayDate = new Date();
+        let selectedYear = todayDate.getFullYear();
+        let viewMode = "all"; // "all" or "from_today"
+
+        let state = {
+            habit: "",
+            completedDates: {}
+        };
+
+        document.addEventListener("DOMContentLoaded", () => {
+            loadState();
+            renderPosterCalendar();
+            updateStats();
+
+            const habitInput = document.getElementById("habitInput");
+            habitInput.value = state.habit || "";
+            habitInput.addEventListener("input", (e) => {
+                state.habit = e.target.value;
+                saveState();
+            });
+
+            const randomQuote = QUOTES[Math.floor(Math.random() * QUOTES.length)];
+            document.getElementById("quoteText").innerText = `"${randomQuote}"`;
+        });
+
+        function openResetModal() { document.getElementById("resetModal").classList.remove("hidden"); }
+        function closeResetModal() { document.getElementById("resetModal").classList.add("hidden"); }
+
+        function loadState() {
+            const saved = localStorage.getItem("zinciriKirma2026_KU");
+            if (saved) {
+                try { state = JSON.parse(saved); } catch(e) { console.error("State error", e); }
+            }
+        }
+
+        function saveState() {
+            localStorage.setItem("zinciriKirma2026_KU", JSON.stringify(state));
+        }
+
+        function formatDateKey(year, monthIndex, day) {
+            const m = String(monthIndex + 1).padStart(2, '0');
+            const d = String(day).padStart(2, '0');
+            return `${year}-${m}-${d}`;
+        }
+
+        function changeYear(delta) {
+            selectedYear += delta;
+            renderPosterCalendar();
+            updateStats();
+        }
+
+        function goToToday() {
+            selectedYear = todayDate.getFullYear();
+            renderPosterCalendar();
+            updateStats();
+        }
+
+        function setViewMode(mode) {
+            viewMode = mode;
+            
+            const btnAll = document.getElementById("btnViewAll");
+            const btnRem = document.getElementById("btnViewRemaining");
+
+            if (mode === "all") {
+                btnAll.className = "px-2.5 py-1 rounded-lg bg-orange-500 text-slate-950 font-bold transition";
+                btnRem.className = "px-2.5 py-1 rounded-lg text-slate-400 hover:text-slate-200 transition";
+            } else {
+                btnRem.className = "px-2.5 py-1 rounded-lg bg-orange-500 text-slate-950 font-bold transition";
+                btnAll.className = "px-2.5 py-1 rounded-lg text-slate-400 hover:text-slate-200 transition";
+            }
+
+            renderPosterCalendar();
+            updateStats();
+        }
+
+        function getVisibleMonths() {
+            const months = [];
+            const isCurrentYear = selectedYear === todayDate.getFullYear();
+            const currentMonthIdx = todayDate.getMonth();
+
+            for (let m = 0; m < 12; m++) {
+                if (viewMode === "from_today" && isCurrentYear && m < currentMonthIdx) {
+                    continue; // Skip past months if in 'from_today' mode for current year
+                }
+
+                // Days in month calculation
+                const daysInMonth = new Date(selectedYear, m + 1, 0).getDate();
+                // First day weekday offset (0=Sunday ... 6=Saturday) -> Convert to Monday-start (0=Monday ... 6=Sunday)
+                const jsFirstDay = new Date(selectedYear, m, 1).getDay();
+                const startOffset = (jsFirstDay + 6) % 7;
+
+                months.push({
+                    name: KURDISH_MONTHS[m],
+                    index: m,
+                    days: daysInMonth,
+                    startOffset: startOffset
+                });
+            }
+            return months;
+        }
+
+        function renderPosterCalendar() {
+            document.getElementById("activeYearText").innerText = selectedYear;
+            document.getElementById("subTitleText").innerText = viewMode === "all" 
+                ? `Salnameya Yekrûpelî (${selectedYear})`
+                : `Salnameya Yekrûpelî (${KURDISH_MONTHS[todayDate.getMonth()]} - Kanûna Pêşîn a ${selectedYear})`;
+
+            const container = document.getElementById("posterContainer");
+            container.innerHTML = "";
+
+            const todayKey = formatDateKey(todayDate.getFullYear(), todayDate.getMonth(), todayDate.getDate());
+            const monthsToDisplay = getVisibleMonths();
+
+            monthsToDisplay.forEach(month => {
+                const card = document.createElement("div");
+                card.className = "month-card bg-slate-900/80 border border-slate-800 rounded-2xl p-3 flex flex-col justify-between shadow-lg hover:border-slate-700 transition";
+
+                // Month Header
+                let monthCompleted = 0;
+                for (let d = 1; d <= month.days; d++) {
+                    const key = formatDateKey(selectedYear, month.index, d);
+                    if (state.completedDates[key]) monthCompleted++;
+                }
+
+                const header = document.createElement("div");
+                header.className = "flex justify-between items-center mb-2 pb-1 border-b border-slate-800/80";
+                header.innerHTML = `
+                    <h3 class="font-extrabold text-slate-100 text-xs tracking-wide flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full ${month.index === todayDate.getMonth() && selectedYear === todayDate.getFullYear() ? 'bg-amber-400 animate-ping' : 'bg-orange-500'} inline-block"></span>
+                        ${month.name}
+                    </h3>
+                    <span class="text-[10px] font-bold text-amber-400 bg-amber-500/10 border border-amber-500/20 px-1.5 py-0.5 rounded-full">
+                        ${monthCompleted}/${month.days}
+                    </span>
+                `;
+                card.appendChild(header);
+
+                // Weekday Labels Row
+                const weekdayRow = document.createElement("div");
+                weekdayRow.className = "grid grid-cols-7 gap-1 text-center mb-1 text-[10px] font-bold text-slate-500";
+                WEEKDAYS.forEach(wd => {
+                    const span = document.createElement("span");
+                    span.innerText = wd;
+                    weekdayRow.appendChild(span);
+                });
+                card.appendChild(weekdayRow);
+
+                // Days Grid (7 columns)
+                const daysGrid = document.createElement("div");
+                daysGrid.className = "grid grid-cols-7 gap-1 text-center flex-1 align-content-start";
+
+                // Empty padding slots
+                for (let i = 0; i < month.startOffset; i++) {
+                    const empty = document.createElement("div");
+                    empty.className = "day-box empty-slot";
+                    daysGrid.appendChild(empty);
+                }
+
+                // Days boxes
+                for (let day = 1; day <= month.days; day++) {
+                    const dateKey = formatDateKey(selectedYear, month.index, day);
+                    const isCompleted = !!state.completedDates[dateKey];
+                    const isToday = dateKey === todayKey;
+
+                    const dayBtn = document.createElement("button");
+                    dayBtn.type = "button";
+                    dayBtn.className = `day-box flex flex-col items-center justify-center rounded-lg border text-[11px] font-bold transition cursor-pointer select-none ${
+                        isCompleted
+                            ? 'completed border-orange-500 font-black'
+                            : 'bg-slate-800/50 hover:bg-slate-700/80 border-slate-700/60 text-slate-300'
+                    } ${isToday ? 'ring-2 ring-amber-400 bg-amber-500/20 font-black text-amber-200' : ''}`;
+
+                    dayBtn.innerText = day;
+                    dayBtn.title = isToday 
+                        ? `Îro: ${day}ê ${month.name}a ${selectedYear}an`
+                        : `${day}ê ${month.name}a ${selectedYear}an`;
+                    dayBtn.onclick = () => toggleDay(dateKey);
+
+                    daysGrid.appendChild(dayBtn);
+                }
+
+                card.appendChild(daysGrid);
+                container.appendChild(card);
+            });
+        }
+
+        function toggleDay(dateKey) {
+            if (state.completedDates[dateKey]) {
+                delete state.completedDates[dateKey];
+            } else {
+                state.completedDates[dateKey] = true;
+            }
+            saveState();
+            renderPosterCalendar();
+            updateStats();
+        }
+
+        function updateStats() {
+            const visibleMonths = getVisibleMonths();
+            let totalDaysInRange = 0;
+            let completedCount = 0;
+            const allDateKeys = [];
+
+            visibleMonths.forEach(m => {
+                totalDaysInRange += m.days;
+                for (let d = 1; d <= m.days; d++) {
+                    const key = formatDateKey(selectedYear, m.index, d);
+                    allDateKeys.push(key);
+                    if (state.completedDates[key]) completedCount++;
+                }
+            });
+
+            // Calculate Best & Current Streak across all completed dates sorted
+            const sortedCompletedKeys = Object.keys(state.completedDates).sort();
+            
+            let bestStreak = 0;
+            let currentTemp = 0;
+
+            allDateKeys.forEach((key) => {
+                if (state.completedDates[key]) {
+                    currentTemp++;
+                    if (currentTemp > bestStreak) bestStreak = currentTemp;
+                } else {
+                    currentTemp = 0;
+                }
+            });
+
+            // Running current streak up to today/end
+            let runningStreak = 0;
+            for (let i = allDateKeys.length - 1; i >= 0; i--) {
+                const key = allDateKeys[i];
+                if (state.completedDates[key]) {
+                    runningStreak++;
+                } else {
+                    if (runningStreak > 0) break;
+                }
+            }
+
+            const percent = totalDaysInRange > 0 ? Math.round((completedCount / totalDaysInRange) * 100) : 0;
+
+            document.getElementById("currentStreak").innerText = runningStreak;
+            document.getElementById("bestStreak").innerText = bestStreak;
+            document.getElementById("completedCount").innerText = completedCount;
+            document.getElementById("totalDaysLabel").innerText = `/ ${totalDaysInRange}`;
+            document.getElementById("completionPercent").innerText = percent + "%";
+            document.getElementById("progressBar").style.width = percent + "%";
+            document.getElementById("progressText").innerText = `${completedCount} / ${totalDaysInRange} Temam Bû (%${percent})`;
+
+            if (visibleMonths.length > 0) {
+                const firstM = visibleMonths[0];
+                const lastM = visibleMonths[visibleMonths.length - 1];
+                document.getElementById("startDateLabel").innerText = `1ê ${firstM.name}a ${selectedYear}an`;
+                document.getElementById("endDateLabel").innerText = `${lastM.days}ê ${lastM.name}a ${selectedYear}an`;
+            }
+        }
+
+        function confirmReset() {
+            state = { habit: "", completedDates: {} };
+            saveState();
+            document.getElementById("habitInput").value = "";
+            renderPosterCalendar();
+            updateStats();
+            closeResetModal();
+        }
+    </script>
+</body>
+</html>
